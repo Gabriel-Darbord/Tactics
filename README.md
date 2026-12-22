@@ -9,6 +9,7 @@ such game needs, and nothing of any one game: no fighter, spell or map.
 | Package | What it holds |
 |---|---|
 | `Tactics-Core` | `TacBattle`, with `apply:` as the only way to change a battle, its event log and its controllers. AIs run in their own process with a time limit (`TacAIRunner`) and read a copy of the battle. Replays: `TacPlayback`, `TacReplay`, `TacBranch`. |
+| `Tactics-Remote` | AIs that run in a VM of their player, over a socket: `TacPlayerVM`, `TacPlayerHost`, `TacRemoteController`. |
 | `Tactics-Grid` | `TacGrid`: cells, heights, neighbours, distances, lines, facings, walks, floods, and the cells seen from some cells. |
 | `Tactics-Rating` | `TacRating` (Elo), `TacTournament`, `TacStanding`, `TacLadder`, `TacRatedTeam`. |
 | `Tactics-View` | Bloc pieces: `TacButton`, `TacText`, `TacTextField`, `TacVectorArt`, `TacWindow`, `TacPictureInPicture`, `TacReplayBar`. |

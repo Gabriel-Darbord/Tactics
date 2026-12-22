@@ -7,6 +7,8 @@ An AI written in Pharo plays my units: a new AI for each unit, made at its first
 Each turn runs through a TacAIRunner, within my time limit. A turn may run past it by drawing on its unit's reserve, which lasts the whole battle; what a turn takes past the limit comes off the reserve. Given a time limit and no reserve, a turn never runs past its limit. My maker block runs in the AI's process, like the rest of its code. An AI answers playTurn:, given the turn object of the battle.
 
 Following a playback (following:), the AI first relives the recorded turns: it plays each on a copy of the battle, so that it keeps the notes it took then, and the battle takes the recorded turn. debugNextTurnWith: runs the next live turn under a debugger; a turn under a debugger takes nothing from the reserve.
+
+A TacRemoteController plays units with AIs of another VM.
 "
 Class {
 	#name : 'TacAIController',

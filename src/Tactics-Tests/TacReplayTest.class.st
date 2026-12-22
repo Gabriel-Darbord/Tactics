@@ -139,6 +139,27 @@ TacReplayTest >> testAnAIRelivesTheRecordAndRemembersItsTurns [
 ]
 
 { #category : 'tests' }
+TacReplayTest >> testAnotherControllerPlaysOneTurnOfABranchThenTheAIsPlayOn [
+	"Bob added 1 at turn 2. In the branch a greedy AI adds 3 there; Bob's own AI plays his next turns, and the record holds them all."
+
+	| race branch bob own events again |
+	race := self recordedRace.
+	branch := race replay branchAt: 1.
+	bob := branch battle currentUnit.
+	own := branch battle controllerOf: bob.
+	events := branch playNextTurnWith: (TacAIController ai: TacRaceGreedyAI timeLimit: 200 milliSeconds).
+	self assert: events last printString equals: 'Bob: adds 3, total 5'.
+	self assert: branch turn equals: 2.
+	self assert: branch replay record last key equals: 'Bob'.
+	self assert: (branch battle controllerOf: bob) identicalTo: own.
+	branch battle play.
+	self assert: branch battle isOver.
+	again := branch replay branchAt: branch turn.
+	self assert: again battle logString equals: branch battle logString.
+	self assert: again firstDifferences equals: { (2 -> 'Bob') }
+]
+
+{ #category : 'tests' }
 TacReplayTest >> testClosingTheDebuggerEndsTheTurn [
 	"Closing the debugger terminates the AI's process: the battle does not wait for it."
 

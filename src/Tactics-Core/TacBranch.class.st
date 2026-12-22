@@ -50,6 +50,18 @@ TacBranch >> firstDifferences [
 	^ firsts asArray
 ]
 
+{ #category : 'playing' }
+TacBranch >> playNextTurnWith: aController [
+	"Have aController, a TacAIController, play the next turn of my battle in place of the unit's own AI, which knows nothing of it. My replay records it as any turn. Answer the events."
+
+	| unit own |
+	unit := battle currentUnit.
+	own := battle controllerOf: unit.
+	aController recordingIn: replay record.
+	battle control: unit name with: aController.
+	^ [ battle playTurn ] ensure: [ battle control: unit name with: own ]
+]
+
 { #category : 'accessing' }
 TacBranch >> replay [
 	"The replay of my battle: its record grows as my battle plays."

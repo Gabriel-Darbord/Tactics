@@ -1,7 +1,7 @@
 "
 I play one turn of an AI.
 
-The AI runs in a process of its own, below the priority of mine. It never touches the battle: the turn object the battle gives it (TacBattle>>turnFor:link:) posts requests to me, as messages, and I handle them in my process, one by one: apply: an action, say: a remark, done when playTurn: returns, fail: when it signals an error. After an action, I reply with a new copy of the battle. Only data passes between us, so the AI could run in another VM.
+The AI runs in a process of its own, below the priority of mine. It never touches the battle: the turn object the battle gives it (TacBattle>>turnFor:link:) sends requests through me, its link (see TacLink), and I handle them in my process, one by one: apply: an action, say: a remark, done when playTurn: returns, fail: when it signals an error. After an action, I reply with a new copy of the battle. Only data passes between us, so the AI can also run in another VM: see TacRemoteRunner.
 
 I take only the actions whose class the battle names (actionClassesForAIs), and keep a copy of each, so that the AI can change nothing after sending it. My transcript of the requests lets TacReplayController play the turn again without the AI.
 
@@ -9,25 +9,20 @@ The turn ends when an action ends it, when the AI is done or fails, when an acti
 "
 Class {
 	#name : 'TacAIRunner',
-	#superclass : 'Object',
+	#superclass : 'TacLink',
 	#instVars : [
 		'battle',
 		'timeLimit',
 		'requests',
 		'ready',
-		'reply',
-		'replied',
 		'events',
 		'process',
 		'turnIsOn',
-		'aiBlock',
 		'remarks',
 		'transcript',
 		'unitName',
-		'turnBlock',
 		'notes',
-		'timeLeft',
-		'thinkingTime'
+		'timeLeft'
 	],
 	#category : 'Tactics-Core',
 	#package : 'Tactics-Core'
@@ -49,13 +44,6 @@ TacAIRunner class >> debuggingTimeLimit [
 	"How long a turn may last while a person steps through it in the debugger."
 
 	^ 1 day
-]
-
-{ #category : 'accessing' }
-TacAIRunner class >> endingTimeLimit [
-	"How long the battle waits for an AI's process to end after its turn: its ensure blocks run then."
-
-	^ 100 milliSeconds
 ]
 
 { #category : 'rules' }
@@ -207,6 +195,7 @@ TacAIRunner >> debugWith: aBlock [
 	"Have aBlock play the AI's turn, in the AI's process, given the AI and the turn: it opens a debugger, then lets the AI play (see TacAIController class>>debugTurnOf:with:). I then wait as long as a person steps through it, but the AI is told the same thinking time as in a turn of its own, so that it plays the same turn."
 
 	turnBlock := aBlock.
+	isDebugged := true.
 	timeLimit := self class debuggingTimeLimit
 ]
 
@@ -226,16 +215,11 @@ TacAIRunner >> dropsRequest: aMessage [
 	^ false
 ]
 
-{ #category : 'running' }
-TacAIRunner >> endAIProcess [
-	"Terminate the AI's process, so that it releases what it holds, such as the Transcript's lock. Its ensure blocks run then, after its turn: they can no longer act. Terminating from my process would run them at my priority and wait for them, for ever if one of them waits for a reply. So a helper below my priority terminates it, and I wait a short while only. An AI still running then is suspended."
+{ #category : 'AI process' }
+TacAIRunner >> endAI [
+	"The turn is over: stop the AI."
 
-	| ended |
-	ended := Semaphore new.
-	[
-		process terminate.
-		ended signal ] forkAt: Processor activePriority - 1 named: unitName , '''s AI, ending'.
-	(ended waitTimeoutMilliseconds: self class endingTimeLimit asMilliSeconds) ifTrue: [ process suspend ]
+	process ifNotNil: [ process end ]
 ]
 
 { #category : 'private' }
@@ -245,22 +229,6 @@ TacAIRunner >> endTurn [
 	turnIsOn ifFalse: [ ^ self ].
 	self addEvents: (battle apply: (battle endTurnOf: unitName)).
 	turnIsOn := false
-]
-
-{ #category : 'AI side' }
-TacAIRunner >> endingOf: aTurn [
-	"Let the AI play aTurn, and answer what to post once it is done: done, or fail: when it signals an error. aiBlock answers the AI, so that even its making runs in its process, and turnBlock has it play."
-
-	[
-		[ turnBlock value: aiBlock value value: aTurn ]
-			on: TacTurnOver
-			do: [ :over | ^ Message selector: #done ] ]
-		on: Error
-		do: [ :error |
-				^ Message selector: #fail: argument: ([ error description ]
-						   on: Error
-						   do: [ 'an error' ]) ].
-	^ Message selector: #done
 ]
 
 { #category : 'requests' }
@@ -291,6 +259,13 @@ TacAIRunner >> isTurnOver [
 	^ turnIsOn not
 ]
 
+{ #category : 'AI process' }
+TacAIRunner >> nextRequest [
+	"The request of the AI I waited for."
+
+	^ requests next
+]
+
 { #category : 'requests' }
 TacAIRunner >> note: aString at: aCell [
 	"Keep aString, cut if too long, as a note of the AI on aCell. Past the notes a turn allows, the AI notes nothing more."
@@ -298,15 +273,6 @@ TacAIRunner >> note: aString at: aCell [
 	notes := notes + 1.
 	notes > self class maxNotesPerTurn ifTrue: [ ^ self ].
 	events add: (battle noteOf: unitName at: aCell text: (aString truncateTo: self class maxNoteSize))
-]
-
-{ #category : 'AI side' }
-TacAIRunner >> play: aTurn [
-	"Run the AI, in its process. Post done when it returns, or fail: when it signals an error. When its process is terminated before, as when a person closes the debugger it stopped in, post fail: too, so that the battle does not wait for it."
-
-	| ending |
-	ending := Message selector: #fail: argument: 'its process was terminated'.
-	[ ending := self endingOf: aTurn ] ensure: [ self post: ending ]
 ]
 
 { #category : 'AI side' }
@@ -318,6 +284,13 @@ TacAIRunner >> post: aMessage [
 	ready signal
 ]
 
+{ #category : 'AI process' }
+TacAIRunner >> problemWithin: aNumber [
+	"Wait for a request of the AI. Answer nil once there is one, or why the AI must be stopped: it thought for more than aNumber milliseconds, for instance."
+
+	^ process problemWaitingFor: ready within: aNumber
+]
+
 { #category : 'running' }
 TacAIRunner >> replay: aTranscript [
 	"Play the turn again from aTranscript, the messages it was first played with, without the AI. Answer the events."
@@ -327,46 +300,20 @@ TacAIRunner >> replay: aTranscript [
 	^ events asArray
 ]
 
-{ #category : 'private' }
-TacAIRunner >> reply: aCopy [
-
-	reply := aCopy.
-	replied signal
-]
-
-{ #category : 'AI side' }
-TacAIRunner >> request: aMessage [
-	"Post a request to the battle's process and answer its reply. This runs in the AI's process. Once the turn is over, as in the AI's ensure blocks, the AI is stopped."
-
-	turnIsOn ifFalse: [ ^ TacTurnOver signal ].
-	self post: aMessage.
-	replied wait.
-	^ reply
-]
-
 { #category : 'running' }
 TacAIRunner >> run [
-	"Play the AI's turn, and answer the events, the AI's remarks among them. Run me once. Only the time the AI thinks counts against my time limit, not the time I take to handle its requests."
+	"Play the AI's turn, and answer the events, the AI's remarks among them. Run me once. Only the time the AI thinks counts against my time limit, not the time I take to handle its requests. Once the turn is over, I stop the AI: its ensure blocks run then, and can no longer act (see TacPlayerProcess>>end)."
 
-	| turn |
-	turn := battle turnFor: unitName link: self.
-	process := [ self play: turn ] newProcess.
-	process
-		priority: Processor activePriority - 1;
-		name: unitName , '''s AI'.
 	timeLeft := timeLimit asMilliSeconds.
 	[
-		process resume.
+		self startAI.
 		[ turnIsOn ] whileTrue: [
-				| start |
+				| start problem |
 				start := Time millisecondClockValue.
-				(ready waitTimeoutMilliseconds: (timeLeft max: 0))
-					ifTrue: [
-							timeLeft := 0.
-							self take: (Message selector: #stop: argument: 'it ran out of time') ]
-					ifFalse: [
-							timeLeft := timeLeft - (Time millisecondsSince: start).
-							self handle: requests next ] ] ] ensure: [ self endAIProcess ].
+				problem := self problemWithin: (timeLeft max: 0).
+				timeLeft := timeLeft - (Time millisecondsSince: start).
+				problem ifNil: [ self handle: self nextRequest ] ifNotNil: [ self take: (Message selector: #stop: argument: 'it ' , problem) ] ] ]
+		ensure: [ self endAI ].
 	^ events asArray
 ]
 
@@ -383,19 +330,27 @@ TacAIRunner >> say: aString [
 TacAIRunner >> setAIBlock: aBlock unitName: aName battle: aBattle timeLimit: aDuration [
 
 	aiBlock := aBlock.
-	turnBlock := [ :ai :turn | ai playTurn: turn ].
 	unitName := aName.
 	battle := aBattle.
 	timeLimit := aDuration.
 	thinkingTime := aDuration.
 	requests := SharedQueue new.
 	ready := Semaphore new.
-	replied := Semaphore new.
 	events := OrderedCollection new.
 	transcript := OrderedCollection new.
 	remarks := 0.
 	notes := 0.
 	turnIsOn := true
+]
+
+{ #category : 'AI process' }
+TacAIRunner >> startAI [
+	"Have the AI play its turn, in a process of its own."
+
+	| turn |
+	turn := battle turnFor: unitName link: self.
+	process := TacPlayerProcess running: [ self play: turn ] named: unitName , '''s AI'.
+	process start
 ]
 
 { #category : 'private' }
@@ -411,13 +366,6 @@ TacAIRunner >> take: aMessage [
 
 	transcript add: aMessage.
 	aMessage sendTo: self
-]
-
-{ #category : 'accessing' }
-TacAIRunner >> thinkingTime [
-	"How long the AI may think in this turn, as the turn object tells it when it starts. Under a debugger, I wait longer than that."
-
-	^ thinkingTime
 ]
 
 { #category : 'accessing' }

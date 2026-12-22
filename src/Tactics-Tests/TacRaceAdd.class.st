@@ -13,6 +13,12 @@ Class {
 }
 
 { #category : 'instance creation' }
+TacRaceAdd class >> fromFields: someFields [
+
+	^ self unit: someFields first count: someFields second
+]
+
+{ #category : 'instance creation' }
 TacRaceAdd class >> unit: aName count: aCount [
 
 	^ self new setUnitName: aName count: aCount

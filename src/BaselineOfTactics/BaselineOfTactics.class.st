@@ -2,7 +2,7 @@
 I load Tactics, a toolkit for turn-based games on a grid: battles with a write barrier and an event log, AIs that run in their own process, replays, grids, ratings and tournaments, and view pieces on Bloc. I name no game.
 
 Groups:
-- Core: battles, grids and ratings. It loads no Bloc, for games without a window.
+- Core: battles, grids, ratings, and players in other VMs. It loads no Bloc, for games without a window.
 - View: buttons, text, text fields, vector art, windows, picture-in-picture and the replay bar, on Bloc.
 - Tests and ViewTests: their tests.
 - default: all four.
@@ -31,11 +31,12 @@ BaselineOfTactics >> baseline: spec [
 				package: 'Tactics-Core';
 				package: 'Tactics-Grid';
 				package: 'Tactics-Rating';
+				package: 'Tactics-Remote' with: [ spec requires: #( 'Tactics-Core' ) ];
 				package: 'Tactics-View' with: [ spec requires: #( 'Bloc' ) ];
-				package: 'Tactics-Tests' with: [ spec requires: #( 'Tactics-Core' 'Tactics-Grid' 'Tactics-Rating' ) ];
+				package: 'Tactics-Tests' with: [ spec requires: #( 'Tactics-Core' 'Tactics-Grid' 'Tactics-Rating' 'Tactics-Remote' ) ];
 				package: 'Tactics-View-Tests' with: [ spec requires: #( 'Tactics-View' ) ].
 			spec
-				group: 'Core' with: #( 'Tactics-Core' 'Tactics-Grid' 'Tactics-Rating' );
+				group: 'Core' with: #( 'Tactics-Core' 'Tactics-Grid' 'Tactics-Rating' 'Tactics-Remote' );
 				group: 'View' with: #( 'Tactics-View' );
 				group: 'Tests' with: #( 'Tactics-Tests' );
 				group: 'ViewTests' with: #( 'Tactics-View-Tests' );

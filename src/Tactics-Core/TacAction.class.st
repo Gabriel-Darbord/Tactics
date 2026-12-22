@@ -10,6 +10,13 @@ Class {
 	#package : 'Tactics-Core'
 }
 
+{ #category : 'instance creation' }
+TacAction class >> fromFields: someFields [
+	"A new action from what fields answers, as it comes from an AI in another VM (see TacRemoteRunner). What someFields holds may be wrong: copyForBattleIfBroken: checks it then."
+
+	^ self subclassResponsibility
+]
+
 { #category : 'comparing' }
 TacAction >> = anObject [
 
@@ -48,9 +55,9 @@ TacAction >> copyOfCell: aPoint ifBroken: aBlock [
 
 { #category : 'copying' }
 TacAction >> copyOfName: aString ifBroken: aBlock [
-	"A new string like aString, which must be a string."
+	"A new string like aString, which must be a string of the system's own classes: a string class of the AI's would run its code here, in the battle's process."
 
-	aString isString ifFalse: [ ^ aBlock value ].
+	(TacAIRunner textClasses includes: aString class) ifFalse: [ ^ aBlock value ].
 	^ String withAll: aString
 ]
 

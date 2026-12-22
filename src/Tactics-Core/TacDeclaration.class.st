@@ -16,17 +16,13 @@ TacDeclaration class >> timeLimit [
 
 { #category : 'running' }
 TacDeclaration class >> valueOf: aMethod ifFailed: aBlock [
-	"What aMethod answers, or what aBlock answers with the reason when aMethod fails or takes too long."
+	"What aMethod answers, or what aBlock answers with the reason, such as 'ran out of time', when aMethod fails or takes too much time or memory."
 
-	^ [
-		  [ aMethod methodClass instanceSide perform: aMethod selector ]
-			  valueWithin: self timeLimit
-			  onTimeout: [ aBlock value: 'took too long' ] ]
-		  on: Error
-		  do: [ :error |
-				  aBlock value: 'failed: ' , ([ error description ]
-						   on: Error
-						   do: [ 'an error' ]) ]
+	^ TacPlayerProcess
+		  ask: [ aMethod methodClass instanceSide perform: aMethod selector ]
+		  within: self timeLimit
+		  named: aMethod printString
+		  ifFailed: aBlock
 ]
 
 { #category : 'running' }
