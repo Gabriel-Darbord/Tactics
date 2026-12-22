@@ -20,6 +20,9 @@ a whole game in a few classes: start there.
 - **A battle** subclasses `TacBattle`. It answers the current unit, the turn
   object an AI gets, the actions an AI may send, and the events that say an
   AI spoke or was stopped.
+- **A preview** of an action, for a person about to click, is
+  `aBattle foresee: anAction`: the events it would give, from a copy, so that
+  the preview is what the rules do.
 - **A tournament** subclasses `TacTournament` and answers a match
   (`matchOf:against:on:`). A match answers `play`; its result answers
   `outcomeFor:` and `scoreFor:`. `TacLadder` rates through its tournament.

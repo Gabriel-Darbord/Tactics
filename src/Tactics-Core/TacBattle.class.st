@@ -75,6 +75,13 @@ TacBattle >> endTurnOf: aName [
 	^ self subclassResponsibility
 ]
 
+{ #category : 'acting' }
+TacBattle >> foresee: anAction [
+	"The events apply: would answer for anAction now, for a person to see before they decide. Nothing changes in me: I apply it to a copy, so that what is foreseen is what the rules do. A game with fog of war asks the battle as the person's side sees it."
+
+	^ self copy apply: anAction
+]
+
 { #category : 'testing' }
 TacBattle >> isAIToPlay [
 	"Whether the battle goes on and an AI plays the current unit."

@@ -216,3 +216,17 @@ TacRaceTest >> testOutsideApplyTheBattleIsReadOnly [
 	self assert: race total equals: 0.
 	self assert: race currentUnit name equals: 'Ann'
 ]
+
+{ #category : 'tests' }
+TacRaceTest >> testWhatIsForeseenIsWhatWouldHappenAndChangesNothing [
+
+	| race foreseen |
+	race := self race.
+	foreseen := race foresee: (TacRaceAdd unit: 'Ann' count: 2).
+	self assert: race total equals: 0.
+	self assertEmpty: race log.
+	self assert: race currentUnit name equals: 'Ann'.
+	self
+		assert: (foreseen collect: [ :each | each printString ])
+		equals: ((race apply: (TacRaceAdd unit: 'Ann' count: 2)) collect: [ :each | each printString ])
+]
