@@ -21,3 +21,7 @@ Metacello new
 ## Learn more
 
 - [Making a game](docs/making-a-game.md): the packages, and how a game plugs in.
+
+## License
+
+[MIT](LICENSE)
