@@ -1,15 +1,15 @@
 "
-I am a button: a rounded label that runs a block when clicked. A selected button is lighter. Use me for every button, so that all look alike.
+I am a button: a rounded label that runs a block when clicked. A selected button is lighter. Use me for every button, so that all look alike; for a choice, see TacDropdown and TacCheckbox.
 
 	TacButton label: 'End turn' do: [ ... ]
 "
 Class {
 	#name : 'TacButton',
-	#superclass : 'BlElement',
+	#superclass : 'TacControl',
 	#instVars : [
 		'label',
 		'isSelected',
-		'isEnabled'
+		'action'
 	],
 	#category : 'Tactics-View',
 	#package : 'Tactics-View'
@@ -51,17 +51,10 @@ TacButton class >> quietLabel: aString do: aBlock [
 		  do: aBlock
 ]
 
-{ #category : 'initialization' }
-TacButton >> beDisabled [
+{ #category : 'acting' }
+TacButton >> activate [
 
-	isEnabled := false
-]
-
-{ #category : 'testing' }
-TacButton >> isEnabled [
-	"Whether a click does something now."
-
-	^ isEnabled
+	action value
 ]
 
 { #category : 'testing' }
@@ -82,21 +75,10 @@ TacButton >> setLabel: aString color: aTextColor background: aColor do: aBlock [
 
 	label := aString.
 	isSelected := false.
-	isEnabled := true.
+	action := aBlock.
 	self
-		geometry: (BlRoundedRectangleGeometry cornerRadius: 6);
-		background: aColor;
-		padding: (BlInsets
-				 top: 4
-				 left: 10
-				 bottom: 4
-				 right: 10);
-		layout: BlLinearLayout horizontal;
-		constraintsDo: [ :c |
-				c horizontal fitContent.
-				c vertical fitContent ];
-		addChild: (TacText label: aString color: aTextColor).
-	self addEventHandlerOn: BlClickEvent do: [ :event | aBlock value ]
+		restColor: aColor;
+		addChild: (TacText label: aString color: aTextColor)
 ]
 
 { #category : 'initialization' }

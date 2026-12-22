@@ -11,7 +11,7 @@ a whole game in a few classes: start there.
 | `Tactics-Remote` | AIs that run in a VM of their player, over a socket: `TacPlayerVM`, `TacPlayerHost`, `TacRemoteController`. |
 | `Tactics-Grid` | `TacGrid`: cells, heights, neighbours, distances, lines, facings, walks, floods, and the cells seen from some cells. |
 | `Tactics-Rating` | `TacRating` (Elo), `TacTournament`, `TacStanding`, `TacLadder`, `TacRatedTeam`. |
-| `Tactics-View` | Bloc pieces: `TacButton`, `TacText`, `TacTextField`, `TacVectorArt`, `TacWindow`, `TacPictureInPicture`, `TacReplayBar`. |
+| `Tactics-View` | Bloc pieces: `TacButton`, `TacDropdown`, `TacCheckbox`, `TacTextField`, `TacText`, `TacScrollPane`, `TacVectorArt`, `TacWindow`, `TacPictureInPicture`, `TacReplayBar`, and `TacPharoWindow`, which brings Pharo's window before the game's when a tool opens there. |
 
 `Tactics-Tests` and `Tactics-View-Tests` test them.
 

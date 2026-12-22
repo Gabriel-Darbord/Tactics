@@ -1,11 +1,12 @@
 "
-I am the row of controls under a fight that can be replayed: First, Back, Run or Pause, Step, Last, then where the fight stands, then the model's own actions. A control that cannot act now is dimmer and does nothing.
+I am the row of controls under a fight that can be replayed: First, Back, Run or Pause, Step, Last, then where the fight stands, then the model's own actions and controls. A control that cannot act now is dimmer and does nothing.
 
 I keep no state of the fight: I ask my model, and send it the clicks. My model answers:
 - canGoBack, canGoForward, canGoToLast, isRunning: what the controls may do now;
 - goToFirst, goBack, run, pause, step, goToLast: what they do;
 - replayStatus: a line saying where the fight stands;
-- replayActions: more buttons, as name -> block.
+- replayActions: more buttons, as name -> block;
+- replayControls: more controls, new ones each time, such as a TacDropdown.
 
 The model sends me refresh when any of it changes.
 
@@ -72,7 +73,7 @@ TacReplayBar >> model [
 
 { #category : 'refreshing' }
 TacReplayBar >> refresh [
-	"Show the controls as my model allows them now, where the fight stands, and my model's actions."
+	"Show the controls as my model allows them now, where the fight stands, and my model's actions and controls."
 
 	self removeChildren.
 	self
@@ -89,6 +90,7 @@ TacReplayBar >> refresh [
 		          yourself.
 	self addChild: status.
 	model replayActions do: [ :each | self addChild: (TacButton label: each key do: each value) ].
+	self addChildren: model replayControls.
 	self children do: [ :each | each margin: (BlInsets all: 3) ]
 ]
 

@@ -85,6 +85,12 @@ TacFakeReplay >> replayActions [
 ]
 
 { #category : 'model' }
+TacFakeReplay >> replayControls [
+
+	^ { (TacCheckbox label: 'Grid' isOn: false whenChangedDo: [ :isOn | clicks add: #grid ]) }
+]
+
+{ #category : 'model' }
 TacFakeReplay >> replayStatus [
 
 	^ 'Turn {1} of {2}' format: {

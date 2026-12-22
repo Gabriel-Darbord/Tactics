@@ -11,6 +11,22 @@ Class {
 	#package : 'Tactics-View'
 }
 
+{ #category : 'measuring' }
+TacText class >> cut: aString within: aWidth [
+	"aString if it fits aWidth on one line, else as much of its start as fits before '...'."
+
+	| low high middle |
+	(self widthOf: aString) <= aWidth ifTrue: [ ^ aString ].
+	low := 0.
+	high := aString size - 1.
+	[ low < high ] whileTrue: [
+			middle := low + high + 1 // 2.
+			(self widthOf: (aString first: middle) , '...') <= aWidth
+				ifTrue: [ low := middle ]
+				ifFalse: [ high := middle - 1 ] ].
+	^ (aString first: low) trimRight , '...'
+]
+
 { #category : 'accessing' }
 TacText class >> fontSize [
 
