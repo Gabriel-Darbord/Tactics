@@ -7,13 +7,12 @@ is the first one built on it.
 
 ## Install
 
-You need [Pharo 14](https://pharo.org/download). Clone this repository, then in
-a Playground, with your own path:
+In a [Pharo 14](https://pharo.org/download) Playground:
 
 ```smalltalk
 Metacello new
 	baseline: 'Tactics';
-	repository: 'tonel:///path/to/Tactics/src';
+	repository: 'github://Gabriel-Darbord/Tactics:main/src';
 	load.
 ```
 
